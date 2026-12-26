@@ -210,9 +210,13 @@ export default function CartSidebar() {
               >
                 UPDATE
               </button>
-              <button className="flex-1 py-4 bg-black text-white text-xs font-medium tracking-widest hover:bg-gray-800 transition">
+              <Link
+                href="/checkout"
+                onClick={closeCart}
+                className="flex-1 py-4 bg-black text-white text-xs font-medium tracking-widest hover:bg-gray-800 transition text-center"
+              >
                 CHECKOUT
-              </button>
+              </Link>
             </div>
 
             <button

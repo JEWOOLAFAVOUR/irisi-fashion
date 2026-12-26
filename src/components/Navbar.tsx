@@ -1,10 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Menu, Search, User, X } from "lucide-react";
 import { useCartStore } from "@/store/cartStore";
+import { products } from "@/data/products";
 
 const menuLinks = [
   { name: "SHOP", href: "/" },
@@ -28,8 +30,23 @@ const footerLinks = [
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const router = useRouter();
   const { openCart, getItemCount } = useCartStore();
   const [itemCount, setItemCount] = useState(0);
+  const searchResults = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return [];
+
+    return products
+      .filter(
+        (product) =>
+          product.name.toLowerCase().includes(query) ||
+          product.category.toLowerCase().includes(query),
+      );
+  }, [searchQuery]);
 
   // Track scroll position
   useEffect(() => {
@@ -53,6 +70,12 @@ export default function Navbar() {
     });
     return () => unsubscribe();
   }, []);
+
+  useEffect(() => {
+    if (isSearchOpen) {
+      searchInputRef.current?.focus();
+    }
+  }, [isSearchOpen]);
 
   // Disable body scroll when menu is open
   useEffect(() => {
@@ -118,12 +141,104 @@ export default function Navbar() {
 
             {/* Right - Icons */}
             <div className="flex items-center gap-5">
-              <button className="hover:opacity-60 transition cursor-pointer">
-                <Search size={20} strokeWidth={1.2} />
-              </button>
-              <button className="hover:opacity-60 transition cursor-pointer">
+              <div
+                className={`relative flex items-center justify-end overflow-visible transition-[width] duration-300 ease-out ${
+                  isSearchOpen ? "w-[min(320px,55vw)]" : "w-7"
+                }`}
+              >
+                {isSearchOpen && (
+                  <div className="flex min-w-0 flex-1 items-center border-b border-black">
+                    <button
+                      type="button"
+                      aria-label="Close search"
+                      onClick={() => {
+                        setIsSearchOpen(false);
+                        setSearchQuery("");
+                      }}
+                      className="mr-2 shrink-0 hover:opacity-60"
+                    >
+                      <X size={16} strokeWidth={1.3} />
+                    </button>
+                    <form
+                      className="min-w-0 flex-1"
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        if (searchResults[0]) {
+                          router.push(`/product/${searchResults[0].id}`);
+                          setIsSearchOpen(false);
+                          setSearchQuery("");
+                        }
+                      }}
+                    >
+                      <input
+                        ref={searchInputRef}
+                        type="search"
+                        value={searchQuery}
+                        onChange={(event) => setSearchQuery(event.target.value)}
+                        onKeyDown={(event) => {
+                          if (event.key === "Escape") {
+                            setIsSearchOpen(false);
+                            setSearchQuery("");
+                          }
+                        }}
+                        placeholder="Search products"
+                        aria-label="Search products"
+                        className="w-full bg-transparent py-2 text-xs outline-none placeholder:text-neutral-400"
+                      />
+                    </form>
+                  </div>
+                )}
+                <button
+                  type="button"
+                  aria-label={isSearchOpen ? "Search products" : "Open search"}
+                  aria-expanded={isSearchOpen}
+                  onClick={() => {
+                    if (isSearchOpen) {
+                      setSearchQuery("");
+                    }
+                    setIsSearchOpen(!isSearchOpen);
+                  }}
+                  className="ml-2 shrink-0 hover:opacity-60 transition cursor-pointer"
+                >
+                  <Search size={20} strokeWidth={1.2} />
+                </button>
+
+                {isSearchOpen && searchQuery.trim() && (
+                  <div className="absolute right-0 top-full z-[60] mt-4 max-h-[70vh] w-full min-w-[220px] overflow-y-auto border border-neutral-200 bg-white py-2 shadow-lg">
+                    {searchResults.length > 0 ? (
+                      searchResults.map((product) => (
+                        <Link
+                          key={product.id}
+                          href={`/product/${product.id}`}
+                          onClick={() => {
+                            setIsSearchOpen(false);
+                            setSearchQuery("");
+                          }}
+                          className="flex items-center justify-between gap-3 px-4 py-3 text-xs hover:bg-neutral-50"
+                        >
+                          <span className="min-w-0 truncate">
+                            {product.name}
+                          </span>
+                          <span className="shrink-0 text-neutral-500">
+                            ₦{product.price.toLocaleString()}
+                          </span>
+                        </Link>
+                      ))
+                    ) : (
+                      <p className="px-4 py-3 text-xs text-neutral-500">
+                        No products found.
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+              <Link
+                href="/account"
+                aria-label="Account"
+                className="hover:opacity-60 transition cursor-pointer"
+              >
                 <User size={20} strokeWidth={1.2} />
-              </button>
+              </Link>
               <button
                 className="hover:opacity-60 transition cursor-pointer relative"
                 onClick={openCart}

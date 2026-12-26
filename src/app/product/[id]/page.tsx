@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import { ChevronDown } from "lucide-react";
@@ -40,6 +40,7 @@ export default function ProductPage() {
   const [isSizeOpen, setIsSizeOpen] = useState(false);
   const [expandedSection, setExpandedSection] = useState<string | null>(null);
   const [recommendations, setRecommendations] = useState<Product[]>([]);
+  const sizeSelectorRef = useRef<HTMLDivElement>(null);
 
   const { addItem, addToRecentlyViewed } = useCartStore();
   const playClick = useClickSound();
@@ -64,6 +65,22 @@ export default function ProductPage() {
       setRecommendations(shuffledRecs);
     }
   }, [productId, addToRecentlyViewed]);
+
+  useEffect(() => {
+    if (!isSizeOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (
+        event.target instanceof Node &&
+        !sizeSelectorRef.current?.contains(event.target)
+      ) {
+        setIsSizeOpen(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [isSizeOpen]);
 
   const handleAddToBag = () => {
     if (!product) return;
@@ -214,10 +231,12 @@ export default function ProductPage() {
                     <button
                       key={color.name}
                       onClick={() => setSelectedColor(color.name)}
-                      className={`w-10 h-10 border-2 transition ${
+                      aria-label={`Select ${color.name}`}
+                      aria-pressed={selectedColor === color.name}
+                      className={`h-10 w-10 border-[3px] transition ${
                         selectedColor === color.name
-                          ? "border-black"
-                          : "border-transparent"
+                          ? "border-black ring-1 ring-black ring-offset-2"
+                          : "border-transparent hover:border-neutral-300"
                       }`}
                       style={{ backgroundColor: color.hex }}
                       title={color.name}
@@ -227,9 +246,10 @@ export default function ProductPage() {
               </div>
 
               {/* Size Selection */}
-              <div className="mb-6 relative">
+              <div className="relative mb-6" ref={sizeSelectorRef}>
                 <button
                   onClick={() => setIsSizeOpen(!isSizeOpen)}
+                  aria-expanded={isSizeOpen}
                   className="w-full flex items-center justify-between py-3 px-4 border border-gray-300 text-sm"
                 >
                   <span>{selectedSize || "Select Size"}</span>

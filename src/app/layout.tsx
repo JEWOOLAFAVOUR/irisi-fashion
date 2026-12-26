@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import IntroExperience from "@/components/IntroExperience";
 
 export const metadata: Metadata = {
   title: "IRISI - Luxury Fashion",
@@ -18,7 +19,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="antialiased bg-white">{children}</body>
+      <body className="antialiased bg-white">
+        {children}
+        <IntroExperience />
+      </body>
     </html>
   );
 }
