@@ -2,6 +2,8 @@
 
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import Navbar from "@/components/Navbar";
+import CartSidebar from "@/components/CartSidebar";
 import ProductCard from "@/components/ProductCard";
 import { products, categories } from "@/data/products";
 
@@ -47,37 +49,24 @@ export default function ShopPage() {
   }, [selectedCategory, sortBy]);
 
   return (
-    <main className="min-h-screen pt-32 lg:pt-40">
-      {/* Page Header */}
-      <div className="max-w-[1800px] mx-auto px-6 lg:px-12 mb-8">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-        >
-          <h1 className="text-3xl md:text-4xl font-light tracking-wider mb-2">
-            Shop All
-          </h1>
-          <p className="text-sm text-neutral-500">
-            {filteredAndSortedProducts.length} Products
-          </p>
-        </motion.div>
-      </div>
+    <>
+      <Navbar />
+      <CartSidebar />
 
-      {/* Filter & Sort Bar */}
-      <div className="sticky top-[104px] lg:top-[136px] bg-white z-40 border-y border-neutral-200">
-        <div className="max-w-[1800px] mx-auto px-6 lg:px-12">
-          <div className="flex items-center justify-between h-14">
+      <main className="min-h-screen bg-white">
+        <div className="sticky top-[55px] z-30 border-b border-neutral-200 bg-white">
+        <div className="mx-auto max-w-[1800px] px-6 lg:px-12">
+          <div className="flex h-14 items-center justify-between gap-6">
             {/* Desktop Categories */}
-            <div className="hidden lg:flex items-center gap-6">
+            <div className="hidden max-w-[calc(100%-150px)] items-center gap-6 overflow-x-auto lg:flex">
               {categories.map((category) => (
                 <button
                   key={category}
                   onClick={() => setSelectedCategory(category)}
-                  className={`text-[11px] tracking-widest uppercase transition-opacity ${
+                  className={`whitespace-nowrap text-[10px] tracking-[0.14em] transition-colors ${
                     selectedCategory === category
                       ? "text-black"
-                      : "text-neutral-400 hover:text-black"
+                      : "text-neutral-400 hover:text-neutral-800"
                   }`}
                 >
                   {category}
@@ -87,7 +76,7 @@ export default function ShopPage() {
 
             {/* Mobile Filter Button */}
             <button
-              className="lg:hidden flex items-center gap-2 text-[11px] tracking-widest uppercase"
+              className="flex items-center gap-2 text-[10px] tracking-[0.18em] uppercase lg:hidden"
               onClick={() => setIsFilterOpen(true)}
             >
               <svg
@@ -110,9 +99,10 @@ export default function ShopPage() {
             <div className="relative">
               <button
                 onClick={() => setIsSortOpen(!isSortOpen)}
-                className="flex items-center gap-2 text-[11px] tracking-widest uppercase"
+                className="flex items-center gap-2 text-[10px] tracking-[0.18em] uppercase"
               >
-                Sort
+                <span className="text-neutral-400">Sort</span>
+                {sortOptions.find((option) => option.value === sortBy)?.label}
                 <svg
                   className={`w-4 h-4 transition-transform ${
                     isSortOpen ? "rotate-180" : ""
@@ -144,7 +134,7 @@ export default function ShopPage() {
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: 10 }}
-                      className="absolute right-0 top-full mt-2 bg-white border border-neutral-200 shadow-lg z-50 min-w-[200px]"
+                      className="absolute right-0 top-full z-50 mt-2 min-w-[220px] border border-neutral-200 bg-white shadow-lg"
                     >
                       {sortOptions.map((option) => (
                         <button
@@ -153,7 +143,7 @@ export default function ShopPage() {
                             setSortBy(option.value);
                             setIsSortOpen(false);
                           }}
-                          className={`block w-full text-left px-4 py-3 text-[11px] tracking-widest uppercase hover:bg-neutral-50 transition-colors ${
+                          className={`block w-full px-4 py-3 text-left text-[10px] tracking-[0.14em] uppercase transition-colors hover:bg-neutral-50 ${
                             sortBy === option.value
                               ? "text-black"
                               : "text-neutral-500"
@@ -169,10 +159,10 @@ export default function ShopPage() {
             </div>
           </div>
         </div>
-      </div>
+        </div>
 
-      {/* Product Grid */}
-      <div className="max-w-[1800px] mx-auto px-6 lg:px-12 py-12">
+        {/* Product Grid */}
+        <div className="mx-auto max-w-[1800px] px-6 pb-8 pt-4 md:px-12 md:pb-12 md:pt-6">
         <motion.div
           layout
           className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-10 md:gap-x-6 md:gap-y-12"
@@ -193,12 +183,12 @@ export default function ShopPage() {
             <p className="text-neutral-500">No products found.</p>
           </motion.div>
         )}
-      </div>
+        </div>
 
-      {/* Mobile Filter Drawer */}
-      <AnimatePresence>
-        {isFilterOpen && (
-          <>
+        {/* Mobile Filter Drawer */}
+        <AnimatePresence>
+          {isFilterOpen && (
+            <>
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -211,7 +201,7 @@ export default function ShopPage() {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "tween", duration: 0.3 }}
-              className="fixed top-0 left-0 bottom-0 w-80 bg-white z-50 overflow-y-auto"
+              className="fixed bottom-0 left-0 top-0 z-50 w-80 max-w-[90vw] overflow-y-auto bg-white"
             >
               <div className="p-6">
                 <div className="flex justify-between items-center mb-8">
@@ -264,9 +254,10 @@ export default function ShopPage() {
                 </button>
               </div>
             </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-    </main>
+            </>
+          )}
+        </AnimatePresence>
+      </main>
+    </>
   );
 }
